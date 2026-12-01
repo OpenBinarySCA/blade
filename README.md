@@ -1,38 +1,58 @@
 # BLADE — ISSTA 2026
 
-This branch is frozen at the version of BLADE used in the ISSTA 2026 paper
+[Introduction](#introduction) · [Reproduce](#reproduce) · [Dataset](#dataset) · [Citation](#citation)
+
+## Introduction
+
+BLADE detects third-party libraries (TPLs) reused in compiled C/C++ binaries. It retrieves
+candidate libraries by string and symbol feature matching, then uses an LLM to verify each
+candidate against structured evidence.
+
+This branch is frozen at the version used in the ISSTA 2026 paper
 *Beyond Similarity Scores: Evidence-Based Third-Party Library Detection for C/C++ Binaries*
-(ACM SIGSOFT Distinguished Paper Award). It contains the code, data and results needed to
-reproduce the paper. For the latest version of BLADE, see
+(ACM SIGSOFT Distinguished Paper Award). The latest BLADE is on
 [`main`](https://github.com/OpenBinarySCA/blade/tree/main).
 
-[What's included](#whats-included) · [Reproducing the results](#reproducing-the-results) · [Citation](#citation)
+Code: `app/` (BLADE), `evaluation_runner.py` (experiments), `evaluation/` and `reproduce.py`
+(evaluation), `data_management/benchmark_management/` (benchmark construction).
 
-## What's included
+## Reproduce
 
-| What | Where |
-|------|-------|
-| BLADE (tool) | `app/` |
-| Experiment scripts | `evaluation_runner.py` |
-| Evaluation code | `evaluation/`, `reproduce.py` |
-| Benchmark ground truth (3,403 binaries) | `data/benchmarks/conan_bench/conan_benchmark.json` |
-| Benchmark construction scripts | `data_management/benchmark_management/` |
-| Results for Tables 3–5 and Figure 10 | `data/benchmarks/*/results/` |
+| Goal | Needs | How |
+|------|-------|-----|
+| Recompute the paper's tables and figure | Python 3.11+ | `python3 reproduce.py` |
+| Re-run the experiments | Benchmark binaries, TPL database, LLM API key | [REPRODUCE.md, step 2](REPRODUCE.md#2-re-run-the-experiments) |
+| Rebuild the benchmark | Conan 2.x, GCC, Clang, AArch64 toolchain | [REPRODUCE.md, step 1](REPRODUCE.md#1-rebuild-the-benchmark) |
 
-The benchmark binaries and the TPL database snapshot are large and are provided separately
-(see [REPRODUCE.md](REPRODUCE.md)). The in-vehicle dataset used in Table 5 is proprietary and
-is not distributed; its aggregate result is included.
+The experiment results used in the paper are included, so the first row needs no download.
 
-## Reproducing the results
+## Dataset
 
-[REPRODUCE.md](REPRODUCE.md) covers three steps: (1) rebuilding the benchmark, (2) re-running
-the experiments, and (3) recomputing the paper's tables and figure. The experiment results
-used in the paper are included, so step 3 can be run directly (Python 3.11+, no LLM or database
-needed):
+| Data | Size | Where |
+|------|------|-------|
+| Benchmark ground truth (3,403 binaries, 1,016 libraries) | 4 MB | [`data/benchmarks/conan_bench/conan_benchmark.json`](data/benchmarks/conan_bench/conan_benchmark.json) |
+| Experiment results (Tables 3–5, Figure 10) | 3 MB | [`data/benchmarks/*/results/`](data/benchmarks) |
+| Benchmark binaries | 1.5 GB | [Release `issta2026-data`][release] |
+| TPL feature database snapshot | 3.4 GB, 2 parts | [Release `issta2026-data`][release] |
+| In-vehicle dataset (Table 5) | – | Proprietary, not distributed; its aggregate result is included |
+
+Download from the repository root:
 
 ```bash
-python3 reproduce.py
+R=https://github.com/OpenBinarySCA/blade/releases/download/issta2026-data
+
+# Benchmark binaries -> data/benchmarks/conan_bench/test_cases/
+(cd data/benchmarks/conan_bench && curl -LO $R/conan_benchmark_test_cases_3403.zip && unzip conan_benchmark_test_cases_3403.zip)
+
+# TPL database snapshot -> tpl_data_backup_tpl_20260130_232125.sql (27.9 GB)
+F=tpl_data_backup_tpl_20260130_232125.sql.zip
+curl -LO $R/$F.part1 && curl -LO $R/$F.part2
+cat $F.part1 $F.part2 > $F
+shasum -a 256 $F    # 8ab4badb447b1b2d20a1e517c99f1a96be35ad1025798feac0993c496e76b79d
+unzip $F
 ```
+
+[release]: https://github.com/OpenBinarySCA/blade/releases/tag/issta2026-data
 
 ## Citation
 
@@ -49,6 +69,4 @@ python3 reproduce.py
 }
 ```
 
-## License
-
-[PolyForm Noncommercial License 1.0.0](LICENSE)
+License: [PolyForm Noncommercial License 1.0.0](LICENSE)

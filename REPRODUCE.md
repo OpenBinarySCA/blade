@@ -16,8 +16,8 @@ directly without steps 1 and 2.
 ## 1. Rebuild the benchmark
 
 The benchmark ground truth is `data/benchmarks/conan_bench/conan_benchmark.json`
-(3,403 binaries, 1,016 libraries, 3,771 reuse relations). The benchmark binaries are large and are
-provided separately; please open an issue to obtain them.
+(3,403 binaries, 1,016 libraries, 3,771 reuse relations). The benchmark binaries can be downloaded
+(see [Dataset](README.md#dataset)); this step is only needed to rebuild them from scratch.
 
 To rebuild the binaries from Conan packages (Ubuntu 22.04, Conan 2.x, GCC 11, Clang and the
 AArch64 cross toolchain), run from the repository root:
@@ -38,7 +38,8 @@ The in-vehicle dataset (Table 5) is proprietary and is not distributed.
 
 ## 2. Re-run the experiments
 
-Place the benchmark binaries under `data/benchmarks/conan_bench/test_cases/`.
+Download the benchmark binaries into `data/benchmarks/conan_bench/test_cases/`
+(see [Dataset](README.md#dataset)).
 
 ### Environment
 
@@ -66,11 +67,11 @@ OPENAI_API_KEY=...
 
 ### TPL database
 
-The TPL feature database snapshot is provided separately (please open an issue to obtain it).
+Download and unzip the TPL feature database snapshot (see [Dataset](README.md#dataset)), then restore it:
 
 ```bash
 scripts/deploy_debug_infra.sh
-scripts/restore_tpl_data.sh --debug <tpl_data_backup>.sql
+scripts/restore_tpl_data.sh --debug tpl_data_backup_tpl_20260130_232125.sql
 ```
 
 ### Run
