@@ -22,9 +22,7 @@ ACM SIGSOFT Distinguished Paper Award.
 ## Usage
 
 Requirements: Python 3.12, Docker, an LLM API key (OpenAI, Anthropic, OpenRouter or Ollama),
-and the TPL feature database (a snapshot is available in the
-[`issta2026-data` release](https://github.com/OpenBinarySCA/blade/releases/tag/issta2026-data);
-the release notes explain how to join its two parts).
+and the TPL feature database ([download](https://github.com/OpenBinarySCA/blade/releases/tag/issta2026-data)).
 
 ### Web platform
 
