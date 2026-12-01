@@ -1,58 +1,50 @@
 # BLADE — ISSTA 2026
 
-[Introduction](#introduction) · [Reproduce](#reproduce) · [Dataset](#dataset) · [Citation](#citation)
-
 ## Introduction
 
-BLADE detects third-party libraries (TPLs) reused in compiled C/C++ binaries. It retrieves
-candidate libraries by string and symbol feature matching, then uses an LLM to verify each
-candidate against structured evidence.
+BLADE detects third-party libraries (TPLs) reused in compiled C/C++ binaries. It retrieves candidate libraries by matching string and symbol features, then uses an LLM to verify each candidate against structured evidence.
 
-This branch is frozen at the version used in the ISSTA 2026 paper
-*Beyond Similarity Scores: Evidence-Based Third-Party Library Detection for C/C++ Binaries*
-(ACM SIGSOFT Distinguished Paper Award). The latest BLADE is on
-[`main`](https://github.com/OpenBinarySCA/blade/tree/main).
+This branch contains the code, data and results of the ISSTA 2026 paper *Beyond Similarity Scores: Evidence-Based Third-Party Library Detection for C/C++ Binaries* ([DOI](https://doi.org/10.1145/3832125)), which received an ACM SIGSOFT Distinguished Paper Award.
 
-Code: `app/` (BLADE), `evaluation_runner.py` (experiments), `evaluation/` and `reproduce.py`
-(evaluation), `data_management/benchmark_management/` (benchmark construction).
+For the latest version of BLADE, see the [main](https://github.com/OpenBinarySCA/blade/tree/main) branch.
+
+If you have any questions, feel free to contact [Chengyue Liu](https://chengyueliu.github.io/).
 
 ## Reproduce
 
-| Goal | Needs | How |
-|------|-------|-----|
-| Recompute the paper's tables and figure | Python 3.11+ | `python3 reproduce.py` |
-| Re-run the experiments | Benchmark binaries, TPL database, LLM API key | [REPRODUCE.md, step 2](REPRODUCE.md#2-re-run-the-experiments) |
-| Rebuild the benchmark | Conan 2.x, GCC, Clang, AArch64 toolchain | [REPRODUCE.md, step 1](REPRODUCE.md#1-rebuild-the-benchmark) |
-
-The experiment results used in the paper are included, so the first row needs no download.
+| Goal | Needs | Guide |
+|------|-------|-------|
+| Recompute the paper's results | Python 3.11+ | [Step 1](REPRODUCE.md#1-recompute-the-papers-results) |
+| Re-run the experiments | Dataset, TPL database, LLM API key | [Step 2](REPRODUCE.md#2-re-run-the-experiments) |
+| Regenerate the dataset | Conan 2.x, GCC, Clang, AArch64 toolchain | [Step 3](REPRODUCE.md#3-regenerate-the-dataset) |
 
 ## Dataset
 
-| Data | Size | Where |
-|------|------|-------|
-| Benchmark ground truth (3,403 binaries, 1,016 libraries) | 4 MB | [`data/benchmarks/conan_bench/conan_benchmark.json`](data/benchmarks/conan_bench/conan_benchmark.json) |
-| Experiment results (Tables 3–5, Figure 10) | 3 MB | [`data/benchmarks/*/results/`](data/benchmarks) |
-| Benchmark binaries | 1.5 GB | [Release `issta2026-data`][release] |
-| TPL feature database snapshot | 3.4 GB, 2 parts | [Release `issta2026-data`][release] |
-| In-vehicle dataset (Table 5) | – | Proprietary, not distributed; its aggregate result is included |
+| Data | Download | Zipped | Unzipped | Note |
+|------|----------|--------|----------|------|
+| Dataset | [blade-dataset.zip][dataset] | 1.5 GB | 4.4 GB | |
+| Ground truth | [blade-ground-truth.zip][gt] | 0.4 MB | 4.1 MB | Also in this repository |
+| TPL database | [blade-tpl-database.sql.zip.part1][db1]<br>[blade-tpl-database.sql.zip.part2][db2] | 3.4 GB | 27.9 GB | Join the two parts before unzipping (see Note 1) |
+| Experiment results | [blade-experiment-results.zip][results] | 0.9 MB | 2.8 MB | Also in this repository |
 
-Download from the repository root:
+**Note 1: Joining the TPL database parts**
+
+GitHub limits each release file to 2 GB, so the TPL database is split into two parts. Join them with the following command, then unzip:
 
 ```bash
-R=https://github.com/OpenBinarySCA/blade/releases/download/issta2026-data
-
-# Benchmark binaries -> data/benchmarks/conan_bench/test_cases/
-(cd data/benchmarks/conan_bench && curl -LO $R/conan_benchmark_test_cases_3403.zip && unzip conan_benchmark_test_cases_3403.zip)
-
-# TPL database snapshot -> tpl_data_backup_tpl_20260130_232125.sql (27.9 GB)
-F=tpl_data_backup_tpl_20260130_232125.sql.zip
-curl -LO $R/$F.part1 && curl -LO $R/$F.part2
-cat $F.part1 $F.part2 > $F
-shasum -a 256 $F    # 8ab4badb447b1b2d20a1e517c99f1a96be35ad1025798feac0993c496e76b79d
-unzip $F
+cat blade-tpl-database.sql.zip.part1 blade-tpl-database.sql.zip.part2 > blade-tpl-database.sql.zip
+unzip blade-tpl-database.sql.zip
 ```
 
-[release]: https://github.com/OpenBinarySCA/blade/releases/tag/issta2026-data
+**Note 2: In-vehicle dataset**
+
+The in-vehicle dataset used in the paper contains proprietary data and will not be released.
+
+[dataset]: https://github.com/OpenBinarySCA/blade/releases/download/issta2026-data/blade-dataset.zip
+[gt]: https://github.com/OpenBinarySCA/blade/releases/download/issta2026-data/blade-ground-truth.zip
+[db1]: https://github.com/OpenBinarySCA/blade/releases/download/issta2026-data/blade-tpl-database.sql.zip.part1
+[db2]: https://github.com/OpenBinarySCA/blade/releases/download/issta2026-data/blade-tpl-database.sql.zip.part2
+[results]: https://github.com/OpenBinarySCA/blade/releases/download/issta2026-data/blade-experiment-results.zip
 
 ## Citation
 
